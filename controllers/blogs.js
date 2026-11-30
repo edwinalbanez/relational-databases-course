@@ -17,24 +17,27 @@ router.get('/', async (req, res) => {
   res.json(blogs)
 })
 
-router.post('/', async (req, res) => {
+router.post('/', async (req, res, next) => {
   try {
     const blog = await Blog.create({...req.body})
     res.json(blog)
   } catch(error) {
-    return res.status(400).json({ error })
+    next(error)
   }
 })
 
 router.get('/:id', blogFinder, async (req, res) => {
-  const blog = await Blog.findByPk(req.params.id)
-  res.json(blog)
+  res.json(req.blog)
 })
 
-router.put('/:id', blogFinder, async(req, res) => {
-  req.blog.likes = req.body.likes
-  await req.blog.save()
-  res.json(req.blog)
+router.put('/:id', blogFinder, async(req, res, next) => {
+  try {
+    req.blog.likes = req.body.likes
+    await req.blog.save()
+    res.json(req.blog)
+  } catch (error) {
+    next(error)
+  }
 })
 
 router.delete('/:id', blogFinder, async (req, res) => {
