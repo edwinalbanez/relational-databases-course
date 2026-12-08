@@ -11,8 +11,11 @@ User.init({
     },
     username: {
         type: DataTypes.TEXT,
+        allowNull: false,
         unique: true,
-        allowNull: false
+        validate: {
+            isEmail: true
+        }
     },
     name: {
         type: DataTypes.TEXT,
