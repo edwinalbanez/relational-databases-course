@@ -61,9 +61,23 @@ router.put('/:id', blogFinder, async(req, res, next) => {
   }
 })
 
-router.delete('/:id', blogFinder, async (req, res) => {
-  await req.blog.destroy()
-  res.status(204).end()
+router.delete('/:id', tokenExtractor, blogFinder, async (req, res, next) => {
+  try {
+    const user = await User.findByPk(req.decodedToken.id)
+    if (!user) {
+      res.status(404).json({ error: 'User not found' })
+    }
+
+    if (user.id === req.blog.userId) {
+      await req.blog.destroy()
+      res.status(204).end()
+
+    } else {
+      res.status(403).json({ error: 'You cannot delete this blog' })
+    }
+  } catch (error) {
+    next(error)
+  }
 })
 
 module.exports = router
