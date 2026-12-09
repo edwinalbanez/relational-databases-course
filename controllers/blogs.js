@@ -1,6 +1,7 @@
 const router = require('express').Router()
-
-const { Blog } = require('../models')
+const { Blog, User } = require('../models')
+const jwt = require('jsonwebtoken')
+const { SECRET } = require('../util/config')
 
 const blogFinder = async(req, res, next) => {
   req.blog = await Blog.findByPk(req.params.id)
@@ -12,15 +13,34 @@ const blogFinder = async(req, res, next) => {
   next()
 }
 
+const tokenExtractor = async(req, res, next) => {
+  const authorization = req.get('authorization')
+  if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
+    try {
+      req.decodedToken = jwt.verify(authorization.substring(7), SECRET)
+    } catch (error) {
+      return res.status(401).json({ error: 'Token invalid'})
+    }
+  } else {
+    return res.status(401).json({ error: 'Token missing' })
+  }
+
+  next()
+
+}
+
 router.get('/', async (req, res) => {
   const blogs = await Blog.findAll()
   res.json(blogs)
 })
 
-router.post('/', async (req, res, next) => {
+router.post('/', tokenExtractor, async(req, res, next) => {
   try {
-    const blog = await Blog.create({...req.body})
+    const user = await User.findByPk(req.decodedToken.id)
+    const blog = await Blog.create({...req.body, userId: user.id})
+
     res.json(blog)
+
   } catch(error) {
     next(error)
   }
@@ -34,6 +54,7 @@ router.put('/:id', blogFinder, async(req, res, next) => {
   try {
     req.blog.likes = req.body.likes
     await req.blog.save()
+    
     res.json(req.blog)
   } catch (error) {
     next(error)
