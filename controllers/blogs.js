@@ -31,12 +31,23 @@ const tokenExtractor = async(req, res, next) => {
 }
 
 router.get('/', async(req, res) => {
-  const where = {}
   const { query } = req
+  let where = {}
 
   if (query.search) {
-    where.title = {
-      [Op.iLike]: `%${query.search}%`
+    where = {
+      [Op.or]: [
+        {
+          title: {
+            [Op.iLike]: `%${query.search}%`
+          }
+        },
+        {
+          author: {
+            [Op.iLike]: `%${query.search}%`
+          }
+        }
+      ]
     }
   }
 
