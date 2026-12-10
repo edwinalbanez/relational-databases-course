@@ -2,6 +2,7 @@ const router = require('express').Router()
 const { Blog, User } = require('../models')
 const jwt = require('jsonwebtoken')
 const { SECRET } = require('../util/config')
+const { Op } = require('sequelize')
 
 const blogFinder = async(req, res, next) => {
   req.blog = await Blog.findByPk(req.params.id)
@@ -29,12 +30,22 @@ const tokenExtractor = async(req, res, next) => {
 
 }
 
-router.get('/', async (req, res) => {
+router.get('/', async(req, res) => {
+  const where = {}
+  const { query } = req
+
+  if (query.search) {
+    where.title = {
+      [Op.iLike]: `%${query.search}%`
+    }
+  }
+
   const blogs = await Blog.findAll({
     include: {
       model: User,
       attributes: ['name']
-    }
+    },
+    where
   })
   
   res.json(blogs)
