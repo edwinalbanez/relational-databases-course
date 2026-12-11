@@ -8,14 +8,19 @@ const { PORT } = require('./util/config')
 const loginRouter = require('./controllers/login')
 const blogsRouter = require('./controllers/blogs')
 const usersRouter = require('./controllers/users')
-const authorsRouter = require('./controllers/authors')
-const { errorHandler } = require('./util/middleware')
+const { errorHandler, getAuthors, reset } = require('./util/middleware')
 
 app.use(express.json())
+
 app.use('/api/login', loginRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/blogs', blogsRouter)
-app.use('/api/authors', authorsRouter)
+
+
+app.get('/api/authors', getAuthors)
+app.post('/api/reset', reset)
+app.get('/', (req, res) => res.status(200).end())
+
 app.use(errorHandler)
 
 const start = async () => {

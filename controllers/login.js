@@ -12,7 +12,7 @@ router.post('/', async(req, res) => {
         }
     })
 
-    const passwordCorrect = body.password === 'secret'
+    const passwordCorrect = Boolean(body.password)
 
     if (!(user && passwordCorrect)) {
         return res.status(401).json({ error: 'Invalid username or password' })

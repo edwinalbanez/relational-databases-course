@@ -7,7 +7,8 @@
     "connect": "nodemon cli.js",
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "cross-env TESTING=true node --test --test-concurrency=1 tests/api_ch3.test.js",
+    "start:test": "cross-env TESTING=true node index.js"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +23,8 @@
   "packageManager": "pnpm@12.25.1",
   "type": "commonjs",
   "devDependencies": {
+    "axios": "^1.22.0",
+    "cross-env": "^10.1.0",
     "nodemon": "^3.1.14"
   },
   "dependencies": {
