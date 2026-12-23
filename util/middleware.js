@@ -2,7 +2,7 @@ const { Blog, User } = require("../models")
 const { fn, col } = require('sequelize');
 
 const errorHandler = (error, req, res, next) => {
-  if (error.name.includes('Sequelize')) {
+  if (error.name === 'SequelizeValidationError') {
     return res.status(400).json({
       error: error.errors.map((err) => err.message)
     })

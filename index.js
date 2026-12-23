@@ -2,7 +2,7 @@ const express = require('express')
 const app = express()
 
 const { connectToDatabase } = require('./util/db')
-const { syncModels } = require('./models')
+// const { syncModels } = require('./models')
 const { PORT } = require('./util/config')
 
 const loginRouter = require('./controllers/login')
@@ -25,7 +25,7 @@ app.use(errorHandler)
 
 const start = async () => {
   await connectToDatabase()
-  await syncModels()
+  // await syncModels()
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
   })
