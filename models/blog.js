@@ -1,4 +1,4 @@
-const { Model, DataTypes } = require('sequelize')
+const { Model, DataTypes, Sequelize } = require('sequelize')
 
 const { sequelize } = require('../util/db')
 
@@ -26,7 +26,26 @@ Blog.init({
     type: DataTypes.INTEGER,
     allowNull: false,
     defaultValue: 0
+  },
+  writtenYear: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: Sequelize.literal('EXTRACT(YEAR FROM NOW())'),
+    validate: {
+      isInt: {
+        msg: 'Year must be a integer'
+      },
+      min: {
+        args: [1991],
+        msg: 'Year cannot be earlier than 1991'
+      },
+      max: {
+        args: [new Date().getFullYear()],
+        msg: `Year cannot be later than ${new Date().getFullYear()}`
+      }
+    }
   }
+
 }, {
   sequelize,
   underscored: true,

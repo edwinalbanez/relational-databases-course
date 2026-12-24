@@ -14,7 +14,9 @@ User.init({
         allowNull: false,
         unique: true,
         validate: {
-            isEmail: true
+            isEmail: {
+                msg: 'username must be a valid email'
+            }
         }
     },
     name: {
