@@ -7,7 +7,9 @@ module.exports = {
             type: DataTypes.INTEGER,
             allowNull: false,
             defaultValue: Sequelize.literal('EXTRACT(YEAR FROM NOW())'),
-            after: 'likes'
         })
+    },
+    down: async({ context: queryInterface}) => {
+        await queryInterface.removeColumn('blogs', 'written_year')
     }
 }
