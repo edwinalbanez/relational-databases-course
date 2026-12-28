@@ -29,23 +29,21 @@ router.put('/:id', tokenExtractor, async (req, res, next) => {
     const readingList = await ReadingList.findByPk(req.params.id)
 
     if (!readingList) {
-        return res.status(404).json({ error: 'Reading list not found' })
+        res.status(404).json({ error: 'Reading list not found' })
     }
 
-    if (req.decodedToken.id === readingList.userId) {
-        
-        readingList.isRead = req.body.read
-        try {
-            await readingList.save()
-            res.json(readingList)
+    if (req.decodedToken.id !== readingList.userId) {
+        res.status(401).json({ error: 'You cannot mark this blog as read' })
+    }
 
-        } catch (error) {
-            next(error)
-        }
+    readingList.isRead = req.body.read
+    
+    try {
+        await readingList.save()
+        res.status(202).json(readingList)
 
-    } else {
-        res.status(401).json({ error: 'You cannot mark this blog as read'})
-
+    } catch (error) {
+        next(error)
     }
 })
 
