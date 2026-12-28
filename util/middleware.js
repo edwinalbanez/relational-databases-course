@@ -1,5 +1,7 @@
 const { Blog, User } = require("../models")
-const { fn, col } = require('sequelize');
+const { fn, col } = require('sequelize')
+const jwt = require('jsonwebtoken')
+const { SECRET } = require('../util/config')
 
 const errorHandler = (error, req, res, next) => {
   if (error.name === 'SequelizeValidationError') {
@@ -27,6 +29,22 @@ const getAuthors = async (req, res) => {
   res.json(authors)
 }
 
+const tokenExtractor = async(req, res, next) => {
+  const authorization = req.get('authorization')
+  if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
+    try {
+      req.decodedToken = jwt.verify(authorization.substring(7), SECRET)
+    } catch (error) {
+      return res.status(401).json({ error: 'Token invalid'})
+    }
+  } else {
+    return res.status(400).json({ error: 'Token missing' })
+  }
+
+  next()
+
+}
+
 const reset = async (req, res) => {
   await Blog.destroy({ truncate: true, restartIdentity: true })
   await User.destroy({ truncate: true, cascade: true, restartIdentity: true })
@@ -36,5 +54,6 @@ const reset = async (req, res) => {
 module.exports = {
   errorHandler,
   getAuthors,
+  tokenExtractor,
   reset
 }
