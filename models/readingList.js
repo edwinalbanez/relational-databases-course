@@ -19,10 +19,11 @@ ReadingList.init({
         allowNull: false,
         references: { model: 'blogs', key: 'id' }
     },
-    isRead: {
+    read: {
         type: DataTypes.BOOLEAN,
         allowNull: false,
-        defaultValue: false
+        defaultValue: false,
+        field: 'is_read'
     }
 },
 {

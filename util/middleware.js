@@ -1,4 +1,4 @@
-const { Blog, User, Session } = require("../models")
+const { Blog, User, Session, ReadingList } = require("../models")
 const { fn, col } = require('sequelize')
 const jwt = require('jsonwebtoken')
 const { SECRET } = require('../util/config')
@@ -63,7 +63,7 @@ const tokenExtractor = async(req, res, next) => {
     req.decodedToken = decodedToken
     
   } else {
-    return res.status(400).json({ error: 'Token missing' })
+    return res.status(401).json({ error: 'Token missing' })
   }
 
   next()
@@ -71,7 +71,9 @@ const tokenExtractor = async(req, res, next) => {
 }
 
 const reset = async (req, res) => {
-  await Blog.destroy({ truncate: true, restartIdentity: true })
+  await ReadingList.destroy({ truncate: true, restartIdentity: true})
+  await Session.destroy({ truncate: true, restartIdentity: true})
+  await Blog.destroy({ truncate: true, cascade: true, restartIdentity: true })
   await User.destroy({ truncate: true, cascade: true, restartIdentity: true })
   res.status(204).end()
 }
