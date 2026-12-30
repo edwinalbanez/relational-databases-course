@@ -33,7 +33,7 @@ router.put('/:id', tokenExtractor, async (req, res, next) => {
     }
 
     if (req.decodedToken.id !== readingList.userId) {
-        res.status(401).json({ error: 'You cannot mark this blog as read' })
+        res.status(403).json({ error: 'You cannot mark this blog as read' })
     }
 
     readingList.isRead = req.body.read
